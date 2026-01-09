@@ -1,0 +1,182 @@
+body {
+    font-family: sans-serif;
+    display: flex;
+    justify-content: center; /* Webページの中心に配置 (横方向) */
+    align-items: center;    /* Webページの中心に配置 (縦方向) */
+    min-height: 100vh;
+    margin: 0;
+    background-color: white; /* 背景は白 */
+    color: black;           /* 文字は黒 */
+    position: relative;     /* リセットボタンの絶対配置の基準 */
+}
+
+/* メインコンテンツを横並びにするためのラッパー */
+.main-content-wrapper {
+    display: flex;
+    gap: 40px; /* ゲームと履歴の間のスペース */
+    align-items: flex-start; /* 上端を揃える */
+}
+
+.game-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* プレイヤー名入力フィールドのスタイル */
+.player-input-container {
+    margin-bottom: 20px;
+    display: flex;
+    gap: 15px;
+}
+
+.player-input-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.player-input-group label {
+    font-size: 1em;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.player-input-group input[type="text"] {
+    padding: 8px;
+    font-size: 1em;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    text-align: center;
+    width: 80px;
+}
+
+/* ゲームモード選択のスタイル */
+.game-mode-selection {
+    margin-bottom: 20px;
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.mode-option {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.mode-option input[type="radio"] {
+    margin-right: 8px;
+    transform: scale(1.2);
+}
+
+.mode-option label {
+    font-size: 1em;
+    font-weight: bold;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    grid-template-rows: repeat(3, 100px);
+    width: 300px;
+    height: 300px;
+    border: 2px solid black;
+}
+
+.cell {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 4em;
+    font-weight: bold;
+    cursor: pointer;
+    color: black;
+}
+
+/* 縦の線 */
+.cell:not(:nth-child(3n)) {
+    border-right: 2px solid black;
+}
+
+/* 横の線 */
+.cell:not(:nth-last-child(-n+3)) {
+    border-bottom: 2px solid black;
+}
+
+.status {
+    margin-bottom: 20px;
+    font-size: 1.5em;
+    font-weight: bold;
+    text-align: center;
+}
+
+.reset-button-container {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+}
+
+.reset-button {
+    padding: 10px 20px;
+    font-size: 1.2em;
+    cursor: pointer;
+    background-color: black;
+    color: white;
+    border: none;
+    border-radius: 5px;
+}
+
+/* プレイ履歴パネルのスタイル */
+.game-history-panel {
+    background-color: #f9f9f9;
+    border: 1px solid #ddd;
+    padding: 15px;
+    border-radius: 8px;
+    width: 250px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.history-title {
+    font-size: 1.2em;
+    margin-top: 0;
+    margin-bottom: 10px;
+    color: #333;
+}
+
+#gameHistoryList {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+#gameHistoryList li {
+    padding: 8px 0;
+    border-bottom: 1px dashed #eee;
+    font-size: 0.95em;
+    color: #555;
+}
+
+#gameHistoryList li:last-child {
+    border-bottom: none;
+}
+
+.clear-history-button {
+    padding: 8px 15px;
+    font-size: 0.9em;
+    cursor: pointer;
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    margin-top: 15px;
+    width: 100%;
+}
+
+.clear-history-button:hover {
+    background-color: #c82333;
+}

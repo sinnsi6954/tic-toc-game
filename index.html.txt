@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>三目並べゲーム</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="main-content-wrapper">
+        <div class="game-container">
+            <div class="game-mode-selection">...</div>
+            <div class="player-input-container">...</div>
+            <div class="status" id="gameStatus">現在のプレイヤー: X</div>
+            <div class="board" id="gameBoard">
+                <div class="cell" data-cell-index="0"></div>
+                <div class="cell" data-cell-index="8"></div>
+            </div>
+        </div>
+        <div class="game-history-panel">
+            <h3 class="history-title">最近のプレイ履歴:</h3>
+            <ul id="gameHistoryList"></ul>
+            <button class="clear-history-button" id="clearHistoryButton">履歴をクリア</button>
+        </div>
+    </div>
+    <div class="reset-button-container">
+        <button class="reset-button" id="resetButton">リセット</button>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

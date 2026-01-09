@@ -1,0 +1,192 @@
+const gameBoard = document.getElementById('gameBoard');
+const cells = document.querySelectorAll('.cell');
+const gameStatus = document.getElementById('gameStatus');
+const resetButton = document.getElementById('resetButton');
+
+// プレイヤー名入力要素
+const playerXNameInput = document.getElementById('playerXName');
+const playerONameInput = document.getElementById('playerOName');
+
+let currentPlayer = 'X';
+let gameActive = true;
+let boardState = ['', '', '', '', '', '', '', '', ''];
+
+// AIモード関連
+let gameMode = 'humanVsHuman'; 
+let isAITurn = false; 
+
+// 履歴関連
+const gameHistoryList = document.getElementById('gameHistoryList');
+const clearHistoryButton = document.getElementById('clearHistoryButton');
+let gameHistory = []; 
+const LOCAL_STORAGE_KEY = 'ticTacToeGameHistory';
+
+const winningConditions = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8], // 横
+    [0, 3, 6], [1, 4, 7], [2, 5, 8], // 縦
+    [0, 4, 8], [2, 4, 6]             // 斜め
+];
+
+function loadGameHistory() {
+    const storedHistory = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (storedHistory) {
+        try {
+            gameHistory = JSON.parse(storedHistory);
+        } catch (e) {
+            gameHistory = [];
+        }
+    }
+    updateGameHistoryDisplay();
+}
+
+function saveGameHistory() {
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(gameHistory));
+}
+
+function updateGameHistoryDisplay() {
+    gameHistoryList.innerHTML = ''; 
+    if (gameHistory.length === 0) {
+        const listItem = document.createElement('li');
+        listItem.textContent = 'まだプレイ履歴はありません';
+        gameHistoryList.appendChild(listItem);
+        return;
+    }
+    for (let i = gameHistory.length - 1; i >= 0; i--) {
+        const listItem = document.createElement('li');
+        listItem.textContent = gameHistory[i];
+        gameHistoryList.appendChild(listItem);
+    }
+}
+
+function recordGameResult(result) {
+    gameHistory.push(result);
+    saveGameHistory();
+    updateGameHistoryDisplay();
+}
+
+function clearGameHistory() {
+    gameHistory = [];
+    localStorage.removeItem(LOCAL_STORAGE_KEY);
+    updateGameHistoryDisplay();
+}
+
+function makeAIMove() {
+    const availableCells = [];
+    for (let i = 0; i < boardState.length; i++) {
+        if (boardState[i] === '') {
+            availableCells.push(i);
+        }
+    }
+
+    if (availableCells.length > 0) {
+        const randomIndex = Math.floor(Math.random() * availableCells.length);
+        const aiMoveIndex = availableCells[randomIndex];
+
+        boardState[aiMoveIndex] = currentPlayer;
+        cells[aiMoveIndex].innerHTML = currentPlayer;
+        checkResult();
+    }
+}
+
+function handleCellClick(event) {
+    const clickedCell = event.target;
+    const clickedCellIndex = parseInt(clickedCell.dataset.cellIndex);
+
+    if (boardState[clickedCellIndex] !== '' || !gameActive || isAITurn) {
+        return;
+    }
+
+    boardState[clickedCellIndex] = currentPlayer;
+    clickedCell.innerHTML = currentPlayer;
+
+    checkResult();
+}
+
+function checkResult() {
+    let roundWon = false;
+    for (let i = 0; i < winningConditions.length; i++) {
+        const winCondition = winningConditions[i];
+        let a = boardState[winCondition[0]];
+        let b = boardState[winCondition[1]];
+        let c = boardState[winCondition[2]];
+
+        if (a === '' || b === '' || c === '') continue;
+        if (a === b && b === c) {
+            roundWon = true;
+            break;
+        }
+    }
+
+    if (roundWon) {
+        const winnerName = currentPlayer === 'X' ? playerXNameInput.value : playerONameInput.value;
+        gameStatus.innerHTML = `プレイヤー ${winnerName} の勝利！`;
+        gameActive = false;
+        recordGameResult(`${winnerName} の勝利`);
+        return;
+    }
+
+    let roundDraw = !boardState.includes('');
+    if (roundDraw) {
+        gameStatus.innerHTML = '引き分け！';
+        gameActive = false;
+        let drawMessage = `${playerXNameInput.value} 対 ${playerONameInput.value} は引き分け！`;
+        recordGameResult(drawMessage);
+        return;
+    }
+
+    currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+    const nextPlayerName = currentPlayer === 'X' ? playerXNameInput.value : playerONameInput.value;
+    gameStatus.innerHTML = `現在のプレイヤー: ${nextPlayerName}`;
+
+    if (gameActive && gameMode === 'humanVsAI' && currentPlayer === 'O') {
+        isAITurn = true;
+        setTimeout(() => {
+            makeAIMove();
+            isAITurn = false;
+        }, 800); 
+    }
+}
+
+function resetGame() {
+    currentPlayer = 'X';
+    gameActive = true;
+    boardState = ['', '', '', '', '', '', '', '', ''];
+    
+    if (gameMode === 'humanVsAI') {
+        playerONameInput.value = 'AI';
+        playerONameInput.disabled = true;
+    } else {
+        playerONameInput.value = 'O';
+        playerONameInput.disabled = false;
+    }
+
+    gameStatus.innerHTML = `現在のプレイヤー: ${playerXNameInput.value}`;
+    cells.forEach(cell => cell.innerHTML = '');
+    isAITurn = false;
+}
+
+cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+resetButton.addEventListener('click', resetGame);
+clearHistoryButton.addEventListener('click', clearGameHistory);
+
+const gameModeRadios = document.querySelectorAll('input[name="gameMode"]');
+gameModeRadios.forEach(radio => {
+    radio.addEventListener('change', (event) => {
+        gameMode = event.target.value;
+        resetGame();
+    });
+});
+
+playerXNameInput.addEventListener('input', () => {
+    if (gameActive && currentPlayer === 'X') {
+        gameStatus.innerHTML = `現在のプレイヤー: ${playerXNameInput.value}`;
+    }
+});
+
+playerONameInput.addEventListener('input', () => {
+    if (gameActive && currentPlayer === 'O') {
+        gameStatus.innerHTML = `現在のプレイヤー: ${playerONameInput.value}`;
+    }
+});
+
+loadGameHistory();
